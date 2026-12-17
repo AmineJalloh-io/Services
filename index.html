@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#070d16" />
+<title>EDSA TOPUP</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+  :root{
+    --bg:#070d16;
+    --panel:#0e1826;
+    --panel-2:#111f33;
+    --line:#1e2f45;
+    --text:#e6edf5;
+    --muted:#8fa3bb;
+    --green:#25c48a;
+    --teal:#12a1c9;
+    --orange:#ff8a00;
+    --wa:#25d366;
+    --radius:16px;
+  }
+
+  html,body{min-height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(900px 480px at 12% -8%, rgba(37,196,138,.16), transparent 62%),
+      radial-gradient(900px 520px at 92% 4%, rgba(255,138,0,.14), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    padding:16px 14px 48px;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .hidden{display:none !important}
+
+  .app{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+
+  /* ---------- AUTH ---------- */
+  .auth-wrap{
+    min-height:calc(100vh - 64px);
+    display:flex;align-items:center;justify-content:center;
+    padding:8px;
+  }
+  .auth-card{
+    width:100%;max-width:440px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:24px 20px;
+    box-shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  .auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .auth-brand .logo{
+    width:48px;height:48px;border-radius:14px;flex:0 0 auto;
+    display:grid;place-items:center;font-size:1.35rem;
+    background:linear-gradient(135deg,var(--green),var(--teal));
+    box-shadow:0 8px 22px rgba(37,196,138,.35);
+  }
+  .auth-brand h1{font-size:1.05rem;letter-spacing:.18em;font-weight:800}
+  .auth-brand p{font-size:.68rem;color:var(--muted);margin-top:4px;letter-spacing:.04em}
+
+  .auth-tabs{
+    display:flex;gap:6px;background:#0a1420;
+    border:1px solid var(--line);border-radius:12px;
+    padding:5px;margin-bottom:18px;
+  }
+  .auth-tab{
+    flex:1;border:0;background:transparent;color:var(--muted);
+    font-family:inherit;font-weight:700;font-size:.8rem;
+    padding:10px;border-radius:9px;cursor:pointer;
+    letter-spacing:.06em;transition:background .18s,color .18s;
+  }
+  .auth-tab.active{
+    background:linear-gradient(135deg,var(--green),var(--teal));
+    color:#04121a;
+  }
+
+  .auth-form{display:flex;flex-direction:column;gap:12px}
+
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:420px){ .grid-2{grid-template-columns:1fr} }
+
+  .pw-wrap{position:relative}
+  .pw-wrap input{padding-right:44px}
+  .pw-toggle{
+    position:absolute;right:5px;top:50%;transform:translateY(-50%);
+    background:transparent;border:0;color:var(--muted);
+    cursor:pointer;font-size:.85rem;padding:6px 8px;border-radius:8px;
+    line-height:1;
+  }
+  .pw-toggle:hover{color:var(--text);background:#16233a}
+
+  .auth-msg{font-size:.74rem;line-height:1.55;min-height:0}
+  .auth-msg.err{color:#ff7a7a}
+  .auth-msg.ok{color:var(--green)}
+
+  /* ---------- HEADER ---------- */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    flex-wrap:wrap;
+    background:linear-gradient(135deg, rgba(37,196,138,.14), rgba(255,138,0,.10));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px 18px;
+    backdrop-filter:blur(8px);
+  }
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{
+    width:46px;height:46px;border-radius:14px;flex:0 0 auto;
+    display:grid;place-items:center;font-size:1.35rem;
+    background:linear-gradient(135deg,var(--green),var(--teal));
+    box-shadow:0 8px 22px rgba(37,196,138,.35);
+  }
+  .brand h1{font-size:1.12rem;letter-spacing:.18em;font-weight:800;white-space:nowrap}
+  .brand p{font-size:.7rem;color:var(--muted);letter-spacing:.05em;margin-top:3px}
+
+  .topbar-right{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+  .clock{text-align:right;font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .clock #liveDate{display:block;font-size:.7rem;color:var(--muted);letter-spacing:.04em}
+  .clock #liveTime{display:block;font-size:1.05rem;font-weight:800;color:var(--green);letter-spacing:.06em}
+
+  /* ---------- SERVICES DROPDOWN ---------- */
+  .services-wrap{position:relative}
+  .btn-services{
+    background:#16233a;border:1px solid #24374f;color:#cfe0f2;
+    border-radius:10px;padding:9px 13px;font-size:.76rem;font-weight:700;
+    font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+    white-space:nowrap;transition:background .18s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn-services:hover{background:#1c2c46}
+  .btn-services .caret{font-size:.65rem;color:var(--muted)}
+
+  .services-menu{
+    position:absolute;top:calc(100% + 8px);right:0;z-index:70;
+    min-width:220px;background:var(--panel-2);
+    border:1px solid var(--line);border-radius:12px;
+    padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.55);
+    animation:rise .2s ease both;
+  }
+  .menu-item{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:10px 12px;border-radius:9px;font-size:.82rem;font-weight:600;
+    color:var(--text);cursor:pointer;user-select:none;
+    transition:background .16s;white-space:nowrap;
+  }
+  .menu-item:hover{background:#16233a}
+  .menu-item .caret{color:var(--muted);font-size:.7rem;transition:transform .2s}
+  .menu-item.open .caret{transform:rotate(90deg)}
+  .submenu{display:none;padding-left:12px}
+  .submenu.open{display:block}
+  .submenu .menu-item{font-size:.78rem;color:#cfe0f2}
+  .menu-sep{height:1px;background:var(--line);margin:5px 4px}
+
+  /* ---------- USER BAR ---------- */
+  .user-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;padding:10px 14px;font-size:.76rem;
+  }
+  .user-chip{display:flex;align-items:center;gap:8px;color:var(--muted);min-width:0}
+  .user-chip b{color:var(--text);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .user-chip .sep{color:#3a5470}
+  .btn-logout{
+    background:#16233a;border:1px solid #24374f;color:#cfe0f2;
+    border-radius:9px;padding:7px 12px;font-size:.72rem;font-weight:700;
+    font-family:inherit;cursor:pointer;flex:0 0 auto;
+    transition:background .18s;
+  }
+  .btn-logout:hover{background:#1c2c46}
+
+  /* ---------- CARDS ---------- */
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px;
+  }
+  .card h2{
+    font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:14px;font-weight:700;
+  }
+
+  /* ---------- FORM ---------- */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field.full{grid-column:1/-1}
+  @media(max-width:560px){ .grid{grid-template-columns:1fr} }
+
+  .field label{
+    display:block;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:6px;font-weight:600;
+  }
+  .field input,
+  .field select{
+    width:100%;padding:12px 14px;border-radius:11px;
+    background:#0a1420;border:1px solid var(--line);color:var(--text);
+    font-size:.94rem;font-family:inherit;outline:none;
+    transition:border-color .18s, box-shadow .18s, background .18s;
+  }
+  .field select{
+    -webkit-appearance:none;appearance:none;
+    background-image:linear-gradient(45deg, transparent 50%, #8fa3bb 50%),
+                     linear-gradient(135deg, #8fa3bb 50%, transparent 50%);
+    background-position:calc(100% - 20px) 50%, calc(100% - 14px) 50%;
+    background-size:6px 6px, 6px 6px;
+    background-repeat:no-repeat;
+  }
+  .field select:disabled{opacity:.55;cursor:not-allowed}
+  .field input::placeholder{color:#4c6079}
+  .field input:focus,
+  .field select:focus{
+    border-color:var(--green);
+    box-shadow:0 0 0 3px rgba(37,196,138,.16);
+    background:#0c1826;
+  }
+  .field input.flash{animation:flash .9s ease}
+  @keyframes flash{
+    0%{border-color:var(--green);box-shadow:0 0 0 0 rgba(37,196,138,.55)}
+    100%{border-color:var(--line);box-shadow:0 0 0 12px rgba(37,196,138,0)}
+  }
+  .field-note{font-size:.66rem;color:#5d7a94;margin-top:6px;letter-spacing:.02em}
+
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+
+  /* ---------- BUTTONS ---------- */
+  .btn{
+    border:0;border-radius:11px;padding:12px 18px;
+    font-size:.88rem;font-weight:700;font-family:inherit;
+    cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    transition:transform .12s, filter .18s, background .18s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn-primary{
+    background:linear-gradient(135deg,var(--green),var(--teal));
+    color:#04121a;flex:1 1 180px;
+    box-shadow:0 10px 24px rgba(37,196,138,.28);
+  }
+  .btn-primary:hover{filter:brightness(1.08)}
+  .btn-ghost{background:#16233a;color:#cfe0f2;border:1px solid #24374f}
+  .btn-ghost:hover{background:#1c2c46}
+  .btn-buy{
+    background:linear-gradient(135deg,#ff8a00,#ff5f00);
+    color:#2a1200;flex:1 1 140px;
+    box-shadow:0 10px 24px rgba(255,138,0,.28);
+  }
+  .btn-buy:hover{filter:brightness(1.08)}
+  .btn.wide{width:100%}
+  .btn-wa{background:var(--wa);color:#062b17;flex:1}
+  .btn-sms{background:linear-gradient(135deg,#3b82f6,#6366f1);color:#fff;flex:1}
+
+  /* ---------- RECEIPT (inside modal) ---------- */
+  .receipt{
+    background:#fff;color:#0d1b2a;border-radius:16px;
+    padding:22px 18px 18px;
+    box-shadow:0 24px 60px rgba(0,0,0,.55);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    position:relative;overflow:hidden;
+  }
+  .receipt::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:6px;
+    background:linear-gradient(90deg,#25c48a,#ff8a00);
+  }
+
+  .rcp-head{text-align:center;border-bottom:2px dashed #cfdae6;padding-bottom:16px;margin-bottom:16px}
+  .rcp-logo{font-size:1.35rem;font-weight:800;letter-spacing:.14em;color:#12805c}
+  .rcp-title{font-size:.72rem;letter-spacing:.32em;color:#5b6b7c;margin-top:8px;font-weight:700}
+  .rcp-sub{font-size:.68rem;color:#93a3b4;margin-top:5px;letter-spacing:.06em}
+
+  .rcp-meta{
+    display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;
+    background:#f4f8fb;border-radius:12px;padding:12px;margin-bottom:14px;
+    font-size:.7rem;
+  }
+  .rcp-meta div{display:flex;flex-direction:column;gap:4px;text-align:center}
+  .rcp-meta span{color:#8b9aac;letter-spacing:.08em;text-transform:uppercase;font-size:.6rem}
+  .rcp-meta b{color:#0d1b2a;font-size:.76rem;word-break:break-word}
+
+  .rcp-row{
+    display:flex;justify-content:space-between;gap:14px;
+    padding:10px 2px;border-bottom:1px dashed #e3eaf1;font-size:.85rem;
+  }
+  .rcp-row span{color:#6b7c8f}
+  .rcp-row b{text-align:right;word-break:break-word;max-width:62%}
+
+  .rcp-token{
+    margin:16px 0;background:#f1f8f4;
+    border:1px dashed #12805c;border-radius:14px;
+    padding:16px 12px;text-align:center;
+  }
+  .rcp-token .lbl{font-size:.62rem;letter-spacing:.24em;color:#12805c;font-weight:700}
+  .rcp-token .val{
+    font-size:1.15rem;font-weight:800;letter-spacing:.13em;
+    margin-top:8px;color:#0b1a2b;word-break:break-all;line-height:1.4;
+  }
+
+  .rcp-total{
+    display:flex;justify-content:space-between;align-items:center;
+    background:linear-gradient(135deg,#0b1a2b,#16324a);color:#fff;
+    border-radius:14px;padding:16px;margin-top:6px;
+  }
+  .rcp-total span{font-size:.66rem;letter-spacing:.2em;color:#9fb8cd;font-weight:700}
+  .rcp-total b{font-size:1.3rem;letter-spacing:.03em}
+
+  .rcp-foot{
+    text-align:center;font-size:.66rem;color:#93a3b4;
+    margin-top:16px;padding-top:14px;border-top:2px dashed #cfdae6;line-height:1.6;
+  }
+
+  .rcp-actions{display:flex;gap:10px;margin-top:14px}
+  @media(max-width:420px){ .rcp-actions{flex-direction:column} }
+
+  /* ---------- MODAL ---------- */
+  .modal{
+    position:fixed;inset:0;z-index:60;
+    background:rgba(3,8,14,.78);backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;padding:16px;
+  }
+  .modal.hidden{display:none}
+  .modal-box{
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:18px;width:100%;max-width:560px;
+    padding:20px;max-height:92vh;overflow:auto;
+    animation:rise .3s cubic-bezier(.2,.8,.3,1) both;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+  .modal-box.receipt-box{padding:12px 12px 16px;background:#0a1420}
+
+  .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .modal-head h3{font-size:.95rem;letter-spacing:.05em}
+  .x{
+    background:#16233a;border:1px solid #24374f;color:#cfe0f2;
+    width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:.9rem;
+    display:grid;place-items:center;flex:0 0 auto;
+  }
+  .hint{font-size:.78rem;color:var(--muted);line-height:1.6;margin-bottom:14px}
+  .hint b{color:var(--green)}
+  .hint.small{font-size:.71rem;margin-top:14px;margin-bottom:0}
+  .hint.small b{color:var(--orange)}
+
+  #smsInput{
+    width:100%;margin-top:12px;padding:14px;border-radius:12px;
+    background:#0a1420;border:1px solid var(--line);color:var(--text);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:.82rem;line-height:1.6;resize:vertical;outline:none;
+    transition:border-color .18s, box-shadow .18s;
+  }
+  #smsInput:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(37,196,138,.16)}
+
+  .parse-info{
+    margin-top:10px;font-size:.76rem;color:var(--green);
+    line-height:1.6;min-height:0;word-break:break-word;
+  }
+  .parse-info.warn{color:#f0a35e}
+
+  .modal-actions{display:flex;gap:10px;margin-top:16px}
+  .modal-actions .btn{flex:1}
+
+  /* ---------- BUY MODAL ---------- */
+  .card-buttons{display:flex;gap:12px;margin-top:16px}
+  .card-btn{
+    flex:1;border:0;border-radius:16px;padding:26px 12px;
+    font-size:1.02rem;font-weight:800;font-family:inherit;cursor:pointer;
+    color:#fff;letter-spacing:.08em;
+    transition:transform .12s, filter .18s;
+    box-shadow:0 12px 28px rgba(0,0,0,.4);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .card-btn:active{transform:scale(.97)}
+  .card-btn:hover{filter:brightness(1.07)}
+  .card-1{background:linear-gradient(135deg,#ff9d2e,#ff5f00);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .card-2{background:linear-gradient(135deg,#2ee08f,#0b9c68);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .card-btn small{display:block;font-size:.6rem;font-weight:600;opacity:.85;letter-spacing:.12em;margin-top:6px}
+
+  .card-btn.disabled{opacity:.35;pointer-events:none;filter:grayscale(.4)}
+  .card-btn.active{box-shadow:0 0 0 3px #fff inset, 0 12px 28px rgba(0,0,0,.4)}
+
+  /* ---------- DEVICE LINE PICKER ---------- */
+  .device-line-box{
+    background:#0a1420;border:1px solid var(--line);border-radius:14px;
+    padding:14px;margin-bottom:14px;
+  }
+  .device-line-box .dlb-title{
+    display:flex;align-items:center;gap:8px;
+    font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--muted);font-weight:700;margin-bottom:10px;
+  }
+  .device-line-box .dlb-title .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--green);box-shadow:0 0 8px var(--green);
+  }
+  .device-line-row{display:flex;gap:8px}
+  .device-line-row input{
+    flex:1;padding:11px 13px;border-radius:10px;
+    background:#0e1826;border:1px solid var(--line);color:var(--text);
+    font-size:.92rem;font-family:inherit;outline:none;
+    transition:border-color .18s, box-shadow .18s;
+  }
+  .device-line-row input::placeholder{color:#4c6079}
+  .device-line-row input:focus{
+    border-color:var(--green);
+    box-shadow:0 0 0 3px rgba(37,196,138,.16);
+  }
+  .device-line-row .btn{
+    padding:11px 14px;font-size:.78rem;white-space:nowrap;
+    flex:0 0 auto;
+  }
+  #deviceLineHint{
+    font-size:.66rem;color:#5d7a94;line-height:1.55;margin-top:10px;
+  }
+  #deviceLineHint.warn{color:#f0a35e}
+
+  /* ---------- INTSUN PROVIDER GRID ---------- */
+  .provider-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+    gap:10px;margin:10px 0 16px;
+  }
+  .provider-btn{
+    border:0;border-radius:12px;padding:18px 10px;
+    font-family:inherit;font-size:.85rem;font-weight:800;
+    cursor:pointer;color:#04121a;letter-spacing:.03em;
+    background:linear-gradient(135deg,var(--green),var(--teal));
+    transition:transform .12s, filter .18s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .provider-btn:active{transform:scale(.96)}
+  .provider-btn:hover{filter:brightness(1.08)}
+  .provider-btn.active{box-shadow:0 0 0 3px #fff inset}
+
+  /* ---------- TOAST ---------- */
+  #toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,26px);
+    background:#132234;border:1px solid #2a405c;color:#e6edf5;
+    padding:12px 20px;border-radius:12px;font-size:.82rem;font-weight:600;
+    box-shadow:0 16px 40px rgba(0,0,0,.5);
+    opacity:0;pointer-events:none;transition:.3s;z-index:90;max-width:88vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media print{
+    body{background:#fff;padding:0}
+    .topbar,.card,#toast,.modal,.auth-wrap,.user-bar{display:none !important}
+    .modal:not(.hidden){display:flex !important;background:#fff;position:static}
+    .modal-box{box-shadow:none;border:0;background:#fff}
+    .modal-head{display:none}
+    .receipt{box-shadow:none;border-radius:0}
+    .rcp-actions{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     AUTH SCREEN (Login / Register)
+     ============================================================ -->
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+
+    <div class="auth-brand">
+      <div class="logo">⚡</div>
+      <div>
+        <h1>EDSA TOPUP</h1>
+        <p>Prepaid Electricity Receipt Generator</p>
+      </div>
+    </div>
+
+    <div class="auth-tabs">
+      <button id="tabLogin" class="auth-tab active" type="button">Login</button>
+      <button id="tabRegister" class="auth-tab" type="button">Register</button>
+    </div>
+
+    <!-- ---------- LOGIN ---------- -->
+    <form id="loginForm" class="auth-form" autocomplete="off" novalidate>
+      <div class="field">
+        <label for="loginPhone">Phone Number</label>
+        <input id="loginPhone" type="tel" inputmode="tel"
+               placeholder="e.g. 7612 3456" autocomplete="username" />
+      </div>
+
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <div class="pw-wrap">
+          <input id="loginPassword" type="password"
+                 placeholder="Your password" autocomplete="current-password" />
+          <button type="button" class="pw-toggle" data-target="loginPassword"
+                  aria-label="Show password">👁</button>
+        </div>
+      </div>
+
+      <p id="loginMsg" class="auth-msg"></p>
+
+      <button type="submit" class="btn btn-primary wide">Login</button>
+    </form>
+
+    <!-- ---------- REGISTER ---------- -->
+    <form id="registerForm" class="auth-form hidden" autocomplete="off" novalidate>
+      <div class="field">
+        <label for="regBusiness">Business Name</label>
+        <input id="regBusiness" type="text" placeholder="e.g. SIBUSISO ELECTRIC" />
+      </div>
+
+      <div class="field">
+        <label for="regOwner">Owner Name</label>
+        <input id="regOwner" type="text" placeholder="e.g. Sibusiso Dlamini" />
+      </div>
+
+      <div class="field">
+        <label for="regPhone">Phone Number</label>
+        <input id="regPhone" type="tel" inputmode="tel"
+               placeholder="e.g. 7612 3456" autocomplete="tel" />
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="regPassword">Password</label>
+          <div class="pw-wrap">
+            <input id="regPassword" type="password"
+                   placeholder="Choose a password" autocomplete="new-password" />
+            <button type="button" class="pw-toggle" data-target="regPassword"
+                    aria-label="Show password">👁</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="regPin">Mobile Money PIN</label>
+          <div class="pw-wrap">
+            <input id="regPin" type="password" inputmode="numeric" maxlength="6"
+                   placeholder="4–6 digits" autocomplete="off" />
+            <button type="button" class="pw-toggle" data-target="regPin"
+                    aria-label="Show PIN">👁</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="field-note">
+        The password and PIN spaces are left empty — fill them in yourself and keep them safe.
+        Your PIN is stored securely and is never shown again.
+      </p>
+
+      <p id="regMsg" class="auth-msg"></p>
+
+      <button type="submit" class="btn btn-primary wide">Create Account</button>
+    </form>
+
+  </div>
+</div>
+
+<!-- ============================================================
+     MAIN APP (hidden until logged in)
+     ============================================================ -->
+<div class="app hidden" id="appRoot">
+
+  <!-- ============ HEADER ============ -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">⚡</div>
+      <div>
+        <h1>EDSA TOPUP</h1>
+        <p>Prepaid Electricity Receipt Generator</p>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <!-- ============ SERVICES DROPDOWN ============ -->
+      <div class="services-wrap">
+        <button id="btnServices" class="btn-services" type="button">
+          🛎 Services <span class="caret">▾</span>
+        </button>
+
+        <div id="servicesMenu" class="services-menu hidden">
+          <!-- AfriSub parent item, expanded by default -->
+          <div class="menu-item open" id="menuAfriSub">
+            <span>📱 AfriSub</span><span class="caret">▸</span>
+          </div>
+          <!-- IntSub always visible below AfriSub -->
+          <div class="submenu open" id="subAfriSub">
+            <div class="menu-item" id="menuIntSub">↳ IntSub</div>
+          </div>
+          <div class="menu-sep"></div>
+          <div class="menu-item" id="menuBooking">
+            <span>🏨 Booking</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="clock">
+        <span id="liveDate">—</span>
+        <span id="liveTime">--:--:--</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ USER BAR ============ -->
+  <div class="user-bar">
+    <div class="user-chip">
+      👤 <b id="userName">—</b>
+      <span class="sep">·</span>
+      <span id="userBiz">—</span>
+    </div>
+    <button id="btnLogout" class="btn-logout" type="button">Logout</button>
+  </div>
+
+  <!-- ============ FORM ============ -->
+  <section class="card">
+    <h2>Purchase Details</h2>
+
+    <div class="grid">
+      <div class="field">
+        <label for="waNumber">WhatsApp Number</label>
+        <input id="waNumber" type="tel" inputmode="tel" placeholder="e.g. 7612 3456" autocomplete="tel" />
+      </div>
+
+      <div class="field">
+        <label for="phoneNumber">Phone Number</label>
+        <input id="phoneNumber" type="tel" inputmode="tel" placeholder="e.g. 7612 3456" autocomplete="tel" />
+      </div>
+
+      <div class="field">
+        <label for="meterName">Meter Name</label>
+        <input id="meterName" type="text" placeholder="e.g. JOHN DOE" />
+      </div>
+
+      <div class="field">
+        <label for="meterNumber">Meter Number</label>
+        <input id="meterNumber" type="text" inputmode="numeric" placeholder="e.g. 55001234567" />
+      </div>
+
+      <div class="field full">
+        <label for="token">Purchased Token Code</label>
+        <input id="token" type="text" inputmode="numeric" placeholder="e.g. 1234 5678 9012 3456 7890" />
+      </div>
+
+      <div class="field">
+        <label for="units">Purchased Units</label>
+        <input id="units" type="text" inputmode="decimal" placeholder="e.g. 20.0" />
+      </div>
+
+      <div class="field">
+        <label for="amount">Paid Amount (E)</label>
+        <input id="amount" type="text" inputmode="decimal" placeholder="e.g. 50.00" />
+      </div>
+
+      <div class="field full">
+        <label for="pin">Mobile Money PIN (for Card-2)</label>
+        <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" />
+        <p class="field-note">Used only to build the Card-2 USSD code — never saved.</p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="btnBuy" class="btn btn-buy">💳 Buy</button>
+      <button id="btnInsertion" class="btn btn-ghost">📩 Insertion</button>
+      <button id="btnGenerate" class="btn btn-primary">🧾 Generate Receipt</button>
+      <button id="btnClear" class="btn btn-ghost">✕ Clear</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- ============ RECEIPT MODAL ============ -->
+<div id="receiptModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+  <div class="modal-box receipt-box">
+    <div class="modal-head">
+      <h3 id="receiptTitle">🧾 Receipt</h3>
+      <button id="btnCloseReceipt" class="x" aria-label="Close">✕</button>
+    </div>
+
+    <div id="receipt" class="receipt"></div>
+
+    <div class="rcp-actions">
+      <button id="btnWhatsApp" class="btn btn-wa">💬 WhatsApp</button>
+      <button id="btnSms" class="btn btn-sms">✉️ SMS</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ BUY MODAL ============ -->
+<div id="buyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="buyTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="buyTitle">💳 Buy Electricity</h3>
+      <button id="btnCloseBuy" class="x" aria-label="Close">✕</button>
+    </div>
+
+    <p class="hint">
+      Select the <b>line on this device</b> you'll use to dial. Its prefix automatically picks
+      the correct card below.
+    </p>
+
+    <div class="device-line-box">
+      <div class="dlb-title"><span class="dot"></span> Your device line</div>
+      <div class="device-line-row">
+        <input id="deviceLine" type="tel" inputmode="tel" placeholder="e.g. 7612 3456" autocomplete="tel" />
+        <button id="btnPickContact" class="btn btn-ghost" type="button">👤 Contacts</button>
+      </div>
+      <p id="deviceLineHint">Line saved on this device. Pick from contacts or type it in.</p>
+    </div>
+
+    <p id="buyStatus" class="hint small" style="margin-top:0"></p>
+
+    <div class="card-buttons">
+      <button id="card1" class="card-btn card-1">CARD-1<small>DIAL PAD</small></button>
+      <button id="card2" class="card-btn card-2">CARD-2<small>DIAL PAD</small></button>
+    </div>
+
+    <p class="hint small">
+      <b>Card-1</b> prefixes: 076, 078, 079, 074, 075, 073<br>
+      <b>Card-2</b> prefixes: 080, 090, 070, 030, 033, 077, 088, 099
+    </p>
+  </div>
+</div>
+
+<!-- ============ INSERTION MODAL ============ -->
+<div id="insertModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="insTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="insTitle">📩 Insertion — Read EDSA Message</h3>
+      <button id="btnCloseModal" class="x" aria-label="Close">✕</button>
+    </div>
+
+    <p class="hint">
+      An EDSA message has been prepared for you using the <b>last purchase token</b>,
+      the <b>meter number</b> in the form and the <b>matching receipt number</b>.
+      You can also tap <b>Open Messages App</b>, copy a real EDSA SMS and paste it here —
+      every detail will be detected automatically.
+    </p>
+
+    <button id="btnOpenMessages" class="btn btn-ghost wide">📲 Open Messages App</button>
+
+    <textarea id="smsInput" rows="7" placeholder="Your EDSA message will appear here…"></textarea>
+
+    <div id="parseInfo" class="parse-info"></div>
+
+    <div class="modal-actions">
+      <button id="btnSample" class="btn btn-ghost">Try sample</button>
+      <button id="btnAutofill" class="btn btn-primary">Auto-Fill Form</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ INTSUN MODAL ============ -->
+<div id="intsubModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="intsubTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="intsubTitle">📡 IntSub — Select Network</h3>
+      <button id="btnCloseIntSub" class="x" aria-label="Close">✕</button>
+    </div>
+
+    <p class="hint">
+      Choose the network you want to subscribe to. The USSD short code is picked
+      automatically from the phone number that will dial it.
+    </p>
+
+    <div class="provider-grid" id="providerGrid"></div>
+
+    <div class="field">
+      <label for="intsubPhone">Phone number to dial from</label>
+      <input id="intsubPhone" type="tel" inputmode="tel" placeholder="e.g. 7612 3456" />
+    </div>
+
+    <div id="intsubInfo" class="parse-info"></div>
+
+    <button id="btnIntSubDial" class="btn btn-primary wide hidden" style="margin-top:14px">📞 Dial USSD</button>
+  </div>
+</div>
+
+<!-- ============ BOOKING MODAL ============ -->
+<div id="bookingModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="bookingTitle">🏨 Booking</h3>
+      <button id="btnCloseBooking" class="x" aria-label="Close">✕</button>
+    </div>
+
+    <p class="hint">
+      Pick a <b>service type</b>, then choose a <b>registered entity</b>. Its business
+      details fill in automatically — then dial the USSD to confirm.
+    </p>
+
+    <div class="grid">
+      <div class="field full">
+        <label for="bookingType">Service Type</label>
+        <select id="bookingType">
+          <option value="">— Select service type —</option>
+          <option value="transport">🚌 Transport</option>
+          <option value="hotel">🏨 Hotel</option>
+          <option value="conference">🎤 Conference</option>
+          <option value="social">🎉 Social Gathering Centre</option>
+        </select>
+      </div>
+
+      <div class="field full">
+        <label for="bookingEntity">Registered Entity</label>
+        <select id="bookingEntity" disabled>
+          <option value="">— Select service type first —</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="bkBusinessName">Business Name</label>
+        <input id="bkBusinessName" type="text" placeholder="Auto-filled" />
+      </div>
+      <div class="field">
+        <label for="bkBusinessPhone">Business Phone</label>
+        <input id="bkBusinessPhone" type="tel" placeholder="Auto-filled" />
+      </div>
+      <div class="field">
+        <label for="bkContact">Contact Person</label>
+        <input id="bkContact" type="text" placeholder="Auto-filled" />
+      </div>
+      <div class="field">
+        <label for="bkReg">Registration No</label>
+        <input id="bkReg" type="text" placeholder="Auto-filled" />
+      </div>
+      <div class="field full">
+        <label for="bkAddress">Address</label>
+        <input id="bkAddress" type="text" placeholder="Auto-filled" />
+      </div>
+
+      <div class="field">
+        <label for="bkCustomerName">Customer Name</label>
+        <input id="bkCustomerName" type="text" placeholder="e.g. JOHN DOE" />
+      </div>
+      <div class="field">
+        <label for="bkCustomerPhone">Customer Phone</label>
+        <input id="bkCustomerPhone" type="tel" inputmode="tel" placeholder="e.g. 7612 3456" />
+      </div>
+      <div class="field">
+        <label for="bkDate">Date</label>
+        <input id="bkDate" type="date" />
+      </div>
+      <div class="field">
+        <label for="bkTime">Time</label>
+        <input id="bkTime" type="time" />
+      </div>
+      <div class="field full">
+        <label for="bkNotes">Notes</label>
+        <input id="bkNotes" type="text" placeholder="e.g. 2 passengers, VIP room…" />
+      </div>
+    </div>
+
+    <div id="bookingInfo" class="parse-info"></div>
+
+    <button id="btnBookingUssd" class="btn btn-primary wide" style="margin-top:14px">📞 Dial USSD</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* =========================================================
+     HELPERS
+     ========================================================= */
+  const $   = (s, r = document) => r.querySelector(s);
+  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, c => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+
+  const FIELD_LABELS = {
+    waNumber:    "WhatsApp Number",
+    phoneNumber: "Phone Number",
+    meterName:   "Meter Name",
+    meterNumber: "Meter Number",
+    token:       "Token",
+    units:       "Units",
+    amount:      "Amount",
+    pin:         "Mobile Money PIN"
+  };
+
+  const STORAGE_KEY        = "edsa_last_purchase";
+  const DEVICE_LINE_KEY    = "edsa_device_line";
+
+  let lastReceipt      = null;
+  let pendingReceiptNo = "";
+  let toastTimer       = null;
+
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  /* =========================================================
+     STORAGE
+     ========================================================= */
+  function saveLastPurchase(data) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+  function loadLastPurchase() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function getSavedDeviceLine() {
+    try { return localStorage.getItem(DEVICE_LINE_KEY) || ""; } catch (e) { return ""; }
+  }
+  function saveDeviceLine(num) {
+    try { localStorage.setItem(DEVICE_LINE_KEY, num || ""); } catch (e) {}
+  }
+
+  /* =========================================================
+     LIVE DATE / TIME STAMP
+     ========================================================= */
+  function tickClock() {
+    const now = new Date();
+    $("#liveDate").textContent = now.toLocaleDateString("en-GB", {
+      weekday: "short", day: "2-digit", month: "short", year: "numeric"
+    });
+    $("#liveTime").textContent = now.toLocaleTimeString("en-GB", { hour12: false });
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  /* =========================================================
+     VALUE HANDLING
+     ========================================================= */
+  function getValues() {
+    const v = {};
+    Object.keys(FIELD_LABELS).forEach(k => {
+      const el = document.getElementById(k);
+      v[k] = el ? el.value.trim() : "";
+    });
+    return v;
+  }
+
+  function cleanNumber(str) {
+    const n = parseFloat(String(str || "").replace(/[^\d.]/g, ""));
+    return isNaN(n) ? "" : n.toFixed(2);
+  }
+  function cleanUnits(str) {
+    const n = parseFloat(String(str || "").replace(/[^\d.]/g, ""));
+    if (isNaN(n)) return "";
+    return String(n);
+  }
+  function digitsOnly(str) { return String(str || "").replace(/\D/g, ""); }
+
+  function normalizePhone(raw, cc = "268") {
+    let d = String(raw || "").replace(/[^\d+]/g, "");
+    if (!d) return "";
+    if (d.startsWith("+")) d = d.slice(1);
+    if (d.startsWith("00")) d = d.slice(2);
+    if (d.startsWith(cc)) return d;
+    if (d.startsWith("0"))  return cc + d.slice(1);
+    if (d.length <= 9)      return cc + d;
+    return d;
+  }
+
+  /* =========================================================
+     CARD PREFIX DETECTION
+     ========================================================= */
+  const CARD1_PREFIXES = ["76","78","79","74","75","73"];
+  const CARD2_PREFIXES = ["80","90","70","30","33","77","88","99"];
+
+  function detectCard(rawPhone) {
+    let d = String(rawPhone || "").replace(/\D/g, "");
+    if (!d) return null;
+    if (d.startsWith("268")) d = d.slice(3);
+    if (d.startsWith("0"))   d = d.slice(1);
+    const p2 = d.slice(0, 2);
+    if (CARD1_PREFIXES.includes(p2)) return 1;
+    if (CARD2_PREFIXES.includes(p2)) return 2;
+    return null;
+  }
+
+  /* =========================================================
+     USSD BUILDER
+       Card-1 : #144*3*1*1*<amount>*<meter>*1*<units>#
+       Card-2 : *161*2*2*1*1*<meter>*<amount>*<pin>#
+     ========================================================= */
+  function buildUssd(card) {
+    const v      = getValues();
+    const meter  = digitsOnly(v.meterNumber) || "000000000";
+    const amount = digitsOnly(v.amount)      || "0000";
+    const units  = digitsOnly(v.units)       || "0000";
+
+    if (card === 2) {
+      const pin = digitsOnly(v.pin) || "0000";
+      return "*161*2*2*1*1*" + meter + "*" + amount + "*" + pin + "#";
+    }
+    return "#144*3*1*1*" + amount + "*" + meter + "*1*" + units + "#";
+  }
+
+  function dialUssd(code) {
+    window.location.href = "tel:" + code.replace(/#/g, "%23");
+  }
+
+  /* =========================================================
+     EDSA SMS PARSER
+     ========================================================= */
+  function parseEdsa(rawText) {
+    const t = String(rawText || "").replace(/\r/g, " ").replace(/\s+/g, " ").trim();
+    const out = {};
+
+    let m = t.match(/token[^A-Za-z0-9]{0,8}((?:\d[ \-]?){20})(?!\d)/i);
+    if (m) {
+      const d = m[1].replace(/\D/g, "");
+      if (d.length === 20) out.token = d.replace(/(\d{4})(?=\d)/g, "$1 ");
+    }
+    if (!out.token) {
+      m = t.match(/(?:^|[^\d])(\d{4})[ \-]?(\d{4})[ \-]?(\d{4})[ \-]?(\d{4})[ \-]?(\d{4})(?!\d)/);
+      if (m) out.token = m.slice(1).join(" ");
+    }
+    if (!out.token) {
+      m = t.match(/token[^A-Za-z0-9]{0,8}([A-Z0-9][A-Z0-9 \-]{8,})/i);
+      if (m) out.token = m[1].trim().toUpperCase();
+    }
+
+    m = t.match(/(\d+(?:[.,]\d+)?)\s*(?:units?|kwh)\b/i);
+    if (m) out.units = m[1].replace(",", ".");
+
+    m = t.match(/\b(?:E|SZL|R|L)\s?(\d+(?:[.,]\d{1,2})?)\b/i);
+    if (!m) m = t.match(/(?:amount|cost|paid|total|value|price)[^\d]{0,20}(\d+(?:[.,]\d{1,2})?)/i);
+    if (m) out.amount = m[1].replace(",", ".");
+
+    m = t.match(/(?:meter|metre)\s*(?:no\.?|number|#)?\s*[:\-]?\s*(\d{6,16})/i);
+    if (m) out.meterNumber = m[1];
+
+    m = t.match(/(?:meter\s*name|customer\s*name|customer|account\s*name|name)\s*[:\-]\s*([A-Za-z][A-Za-z .'\-]{1,44})/i);
+    if (m) {
+      let name = m[1]
+        .split(/\s+(?:token|units?|amount|meter|date|time|receipt|ref|phone|whatsapp)\b/i)[0]
+        .trim()
+        .replace(/[\s.,;:\-]+$/, "")
+        .replace(/\s+/g, " ");
+      if (name.length >= 2) out.meterName = name.toUpperCase();
+    }
+
+    m = t.match(/(?:receipt|ref(?:erence)?)\s*(?:no\.?|number|#)?\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-]{3,})/i);
+    if (m) out.receiptNo = m[1].toUpperCase();
+
+    m = t.match(/(?:whatsapp|phone|cell|mobile|contact|tel)\D{0,12}(\+?\d[\d\s\-()]{6,16}\d)/i);
+    if (m) out.phoneNumber = m[1].replace(/[\s\-()]/g, "");
+
+    return out;
+  }
+
+  function applyParsed(p) {
+    const filled = [];
+    const set = (id, val) => {
+      if (!val) return;
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.value = val;
+      el.classList.add("flash");
+      setTimeout(() => el.classList.remove("flash"), 950);
+      filled.push(FIELD_LABELS[id]);
+    };
+
+    set("meterName",   p.meterName);
+    set("meterNumber", p.meterNumber);
+    set("token",       p.token);
+    set("units",       p.units);
+    set("amount",      p.amount);
+
+    if (p.phoneNumber) {
+      set("phoneNumber", p.phoneNumber);
+      if (!$("#waNumber").value.trim()) set("waNumber", p.phoneNumber);
+    }
+
+    if (p.receiptNo) pendingReceiptNo = p.receiptNo;
+    return filled;
+  }
+
+  /* =========================================================
+     AUTO EDSA MESSAGE
+     ========================================================= */
+  function buildAutoEdsaMessage() {
+    const v    = getValues();
+    const last = loadLastPurchase() || {};
+
+    const token     = (last.token || v.token || "").trim();
+    const meterNo   = v.meterNumber || last.meterNumber || "";
+    const meterName = v.meterName   || last.meterName   || "";
+    const units     = v.units       || last.units       || "";
+    const amount    = v.amount      || last.amount      || "";
+    const phone     = v.phoneNumber || v.waNumber       || last.phoneNumber || "";
+    const receiptNo = last.receiptNo || pendingReceiptNo || makeReceiptNumber();
+
+    let msg = "EDSA: You have successfully purchased " +
+              (units ? units + " Units" : "electricity") +
+              " for Meter " + (meterNo || "—") + ". ";
+
+    if (meterName) msg += "Meter Name: " + meterName + ". ";
+    if (amount)    msg += "Amount: E" + amount + ". ";
+    if (token)     msg += "Token: " + token + ". ";
+    msg += "Receipt No: " + receiptNo + ". ";
+    if (phone)     msg += "WhatsApp: " + phone + ".";
+
+    return { text: msg.trim(), receiptNo, token };
+  }
+
+  /* =========================================================
+     RECEIPT RENDERING
+     ========================================================= */
+  function makeReceiptNumber() {
+    return "EDSA-" + Date.now().toString(36).toUpperCase().slice(-6) +
+           Math.floor(Math.random() * 90 + 10);
+  }
+
+  function buildReceiptData() {
+    const v   = getValues();
+    const now = new Date();
+    return {
+      receiptNo:   pendingReceiptNo || makeReceiptNumber(),
+      dateStr:     now.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
+      timeStr:     now.toLocaleTimeString("en-GB", { hour12: false }),
+      waNumber:    v.waNumber,
+      phoneNumber: v.phoneNumber,
+      meterName:   v.meterName,
+      meterNumber: v.meterNumber,
+      token:       v.token,
+      units:       cleanUnits(v.units),
+      amount:      cleanNumber(v.amount)
+    };
+  }
+
+  function renderReceipt(r) {
+    const rows = [
+      ["Meter Name",      r.meterName   || "—"],
+      ["Meter Number",    r.meterNumber || "—"],
+      ["Units Purchased", r.units ? r.units + " Units" : "—"],
+      ["WhatsApp",        r.waNumber    || "—"],
+      ["Phone",           r.phoneNumber || "—"]
+    ].map(([k, val]) =>
+      '<div class="rcp-row"><span>' + k + '</span><b>' + esc(val) + '</b></div>'
+    ).join("");
+
+    $("#receipt").innerHTML =
+      '<div class="rcp-head">' +
+        '<div class="rcp-logo">⚡ EDSA</div>' +
+        '<div class="rcp-title">TOPUP RECEIPT</div>' +
+        '<div class="rcp-sub">Eswatini Electricity Company</div>' +
+      '</div>' +
+      '<div class="rcp-meta">' +
+        '<div><span>Receipt No</span><b>' + esc(r.receiptNo) + '</b></div>' +
+        '<div><span>Date</span><b>' + esc(r.dateStr) + '</b></div>' +
+        '<div><span>Time</span><b>' + esc(r.timeStr) + '</b></div>' +
+      '</div>' +
+      '<div class="rcp-rows">' + rows + '</div>' +
+      '<div class="rcp-token">' +
+        '<div class="lbl">PURCHASED TOKEN</div>' +
+        '<div class="val">' + esc(r.token || "—") + '</div>' +
+      '</div>' +
+      '<div class="rcp-total">' +
+        '<span>AMOUNT PAID</span><b>E ' + esc(r.amount || "0.00") + '</b>' +
+      '</div>' +
+      '<div class="rcp-foot">' +
+        'Keep this receipt safe — the token is required to load your meter.<br>' +
+        'Thank you for topping up with EDSA.' +
+      '</div>';
+  }
+
+  function receiptText(r) {
+    return [
+      "⚡ EDSA TOPUP RECEIPT",
+      "──────────────────────",
+      "Receipt No : " + r.receiptNo,
+      "Date       : " + r.dateStr,
+      "Time       : " + r.timeStr,
+      "──────────────────────",
+      "Meter Name : " + (r.meterName   || "—"),
+      "Meter No   : " + (r.meterNumber || "—"),
+      "Units      : " + (r.units ? r.units + " Units" : "—"),
+      "Amount     : E " + (r.amount || "0.00"),
+      "Token      : " + (r.token || "—"),
+      "──────────────────────",
+      "WhatsApp   : " + (r.waNumber    || "—"),
+      "Phone      : " + (r.phoneNumber || "—"),
+      "",
+      "Thank you for topping up with EDSA."
+    ].join("\n");
+  }
+
+  /* =========================================================
+     RECEIPT MODAL
+     ========================================================= */
+  const receiptModal = $("#receiptModal");
+
+  function openReceiptModal() {
+    receiptModal.classList.remove("hidden");
+    setTimeout(() => {
+      const box = receiptModal.querySelector(".modal-box");
+      if (box) box.scrollTop = 0;
+    }, 40);
+  }
+  function closeReceiptModal() { receiptModal.classList.add("hidden"); }
+
+  $("#btnCloseReceipt").addEventListener("click", closeReceiptModal);
+  receiptModal.addEventListener("click", e => { if (e.target === receiptModal) closeReceiptModal(); });
+
+  /* =========================================================
+     GENERATE RECEIPT
+     ========================================================= */
+  $("#btnGenerate").addEventListener("click", function () {
+    const v = getValues();
+    if (!v.meterNumber && !v.token) {
+      toast("Enter a meter number and token first");
+      return;
+    }
+
+    lastReceipt = buildReceiptData();
+    renderReceipt(lastReceipt);
+    openReceiptModal();
+
+    saveLastPurchase({
+      token:       lastReceipt.token,
+      meterNumber: lastReceipt.meterNumber,
+      meterName:   lastReceipt.meterName,
+      receiptNo:   lastReceipt.receiptNo,
+      units:       lastReceipt.units,
+      amount:      lastReceipt.amount,
+      phoneNumber: lastReceipt.phoneNumber,
+      savedAt:     Date.now()
+    });
+
+    toast("Receipt generated ✅");
+  });
+
+  /* =========================================================
+     CLEAR
+     ========================================================= */
+  $("#btnClear").addEventListener("click", function () {
+    Object.keys(FIELD_LABELS).forEach(k => {
+      const el = document.getElementById(k);
+      if (el) el.value = "";
+    });
+    closeReceiptModal();
+    lastReceipt      = null;
+    pendingReceiptNo = "";
+    toast("Form cleared");
+  });
+
+  /* =========================================================
+     RECEIPT ACTIONS
+     ========================================================= */
+  $("#btnWhatsApp").addEventListener("click", function () {
+    if (!lastReceipt) return;
+    const num  = normalizePhone(lastReceipt.waNumber || lastReceipt.phoneNumber);
+    const text = encodeURIComponent(receiptText(lastReceipt));
+    const url  = num
+      ? "https://wa.me/" + num + "?text=" + text
+      : "https://wa.me/?text=" + text;
+    window.open(url, "_blank", "noopener");
+  });
+
+  $("#btnSms").addEventListener("click", function () {
+    if (!lastReceipt) return;
+    const num  = (lastReceipt.phoneNumber || lastReceipt.waNumber || "").replace(/[^\d+]/g, "");
+    const body = encodeURIComponent(receiptText(lastReceipt));
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    window.location.href = isIOS
+      ? "sms:" + num + "&body=" + body
+      : "sms:" + num + "?body=" + body;
+  });
+
+  /* =========================================================
+     BUY MODAL — DEVICE LINE DETECTION
+     ========================================================= */
+  const buyModal      = $("#buyModal");
+  const deviceLineEl  = $("#deviceLine");
+  const buyStatusEl   = $("#buyStatus");
+  const hintEl        = $("#deviceLineHint");
+  const btnPickContact = $("#btnPickContact");
+
+  const contactsSupported = (
+    "contacts" in navigator &&
+    "ContactsManager" in window &&
+    typeof navigator.contacts.select === "function"
+  );
+
+  if (!contactsSupported) {
+    btnPickContact.classList.add("disabled");
+    btnPickContact.style.opacity = "0.5";
+    btnPickContact.style.cursor  = "not-allowed";
+    btnPickContact.title = "Contact picker is not available on this device/browser.";
+  }
+
+  /** Update which card is highlighted/disabled based on the current device line */
+  function updateCardDetection() {
+    const line     = (deviceLineEl.value || "").trim();
+    const card1Btn = $("#card1");
+    const card2Btn = $("#card2");
+
+    card1Btn.classList.remove("disabled", "active");
+    card2Btn.classList.remove("disabled", "active");
+
+    if (!line) {
+      buyStatusEl.textContent = "⚠️ Add your device line above to auto-select a card.";
+      buyStatusEl.classList.add("warn");
+      hintEl.textContent = "Line saved on this device. Pick from contacts or type it in.";
+      hintEl.classList.remove("warn");
+      return;
+    }
+
+    const detected = detectCard(line);
+
+    if (detected === 1) {
+      card1Btn.classList.add("active");
+      card2Btn.classList.add("disabled");
+      buyStatusEl.textContent = "✅ Card-1 auto-selected (line starts with 076/078/079/074/075/073).";
+      buyStatusEl.classList.remove("warn");
+      hintEl.textContent = "Saved. This line will be used for all future purchases.";
+      hintEl.classList.remove("warn");
+    } else if (detected === 2) {
+      card2Btn.classList.add("active");
+      card1Btn.classList.add("disabled");
+      buyStatusEl.textContent = "✅ Card-2 auto-selected (line starts with 080/090/070/030/033/077/088/099).";
+      buyStatusEl.classList.remove("warn");
+      hintEl.textContent = "Saved. This line will be used for all future purchases.";
+      hintEl.classList.remove("warn");
+    } else {
+      buyStatusEl.textContent = "⚠️ Prefix not recognized — choose a card manually.";
+      buyStatusEl.classList.add("warn");
+      hintEl.textContent = "Tip: use the prefix of the SIM you'll dial from (e.g. 076 or 080).";
+      hintEl.classList.add("warn");
+    }
+  }
+
+  function openBuy() {
+    const v = getValues();
+    if (!v.amount || !v.meterNumber) {
+      toast("Enter the amount and meter number first");
+      return;
+    }
+
+    /* Pre-fill with the line saved on this device (if any) */
+    deviceLineEl.value = getSavedDeviceLine();
+    updateCardDetection();
+
+    buyModal.classList.remove("hidden");
+  }
+  function closeBuy() { buyModal.classList.add("hidden"); }
+
+  $("#btnBuy").addEventListener("click", openBuy);
+  $("#btnCloseBuy").addEventListener("click", closeBuy);
+  buyModal.addEventListener("click", e => { if (e.target === buyModal) closeBuy(); });
+
+  /* Typing in the device line field auto-detects the card & remembers the line */
+  deviceLineEl.addEventListener("input", function () {
+    saveDeviceLine(this.value);
+    updateCardDetection();
+  });
+
+  /* Pick a number from the device's contacts (this is the closest a browser can get
+     to the actual phone lines on the device) */
+  btnPickContact.addEventListener("click", async function () {
+    if (!contactsSupported) {
+      toast("Contact picker not available — type your device line instead.");
+      deviceLineEl.focus();
+      return;
+    }
+    try {
+      const contacts = await navigator.contacts.select(["tel"], { multiple: false });
+      if (contacts && contacts.length && contacts[0].tel && contacts[0].tel.length) {
+        const num = contacts[0].tel[0];
+        deviceLineEl.value = num;
+        saveDeviceLine(num);
+        updateCardDetection();
+        toast("Line detected from contacts");
+      }
+    } catch (e) {
+      /* user cancelled */
+    }
+  });
+
+  /* ---- CARD-1 : dial pad ---- */
+  $("#card1").addEventListener("click", function () {
+    if (this.classList.contains("disabled")) return;
+    const code = buildUssd(1);
+    closeBuy();
+    toast("Opening dial pad…");
+    setTimeout(() => dialUssd(code), 150);
+  });
+
+  /* ---- CARD-2 : dial pad (needs PIN) ---- */
+  $("#card2").addEventListener("click", function () {
+    if (this.classList.contains("disabled")) return;
+
+    const pin = digitsOnly(getValues().pin);
+    if (!pin) {
+      toast("Enter your mobile money PIN for Card-2");
+      $("#pin").focus();
+      return;
+    }
+
+    const code = buildUssd(2);
+    closeBuy();
+    toast("Opening dial pad…");
+    setTimeout(() => dialUssd(code), 150);
+  });
+
+  /* =========================================================
+     INSERTION MODAL
+     ========================================================= */
+  const modal = $("#insertModal");
+
+  function openModal() {
+    modal.classList.remove("hidden");
+
+    const auto = buildAutoEdsaMessage();
+    $("#smsInput").value = auto.text;
+
+    const parsed = parseEdsa(auto.text);
+    const filled = applyParsed(parsed);
+
+    const info = $("#parseInfo");
+    if (filled.length) {
+      info.classList.remove("warn");
+      info.textContent = "✅ EDSA message loaded & auto-filled: " + filled.join(", ");
+    } else {
+      info.classList.add("warn");
+      info.textContent = "⚠️ Could not detect details in the generated message.";
+    }
+
+    setTimeout(() => $("#smsInput").focus(), 120);
+  }
+
+  function closeModal() { modal.classList.add("hidden"); }
+
+  $("#btnInsertion").addEventListener("click", openModal);
+  $("#btnCloseModal").addEventListener("click", closeModal);
+  modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+
+  $("#btnOpenMessages").addEventListener("click", function () {
+    window.location.href = "sms:";
+  });
+
+  $("#btnAutofill").addEventListener("click", function () {
+    const text = $("#smsInput").value.trim();
+    const info = $("#parseInfo");
+
+    if (!text) {
+      info.textContent = "Paste an EDSA message first.";
+      info.classList.add("warn");
+      return;
+    }
+
+    const parsed = parseEdsa(text);
+    const filled = applyParsed(parsed);
+
+    if (filled.length) {
+      info.classList.remove("warn");
+      info.textContent = "✅ Auto-filled: " + filled.join(", ");
+      toast("Details filled from EDSA message");
+      setTimeout(closeModal, 850);
+    } else {
+      info.classList.add("warn");
+      info.textContent = "⚠️ No EDSA details detected. Make sure the message contains the token, meter number and amount.";
+    }
+  });
+
+  $("#btnSample").addEventListener("click", function () {
+    $("#smsInput").value =
+      "EDSA: You have successfully purchased 20.0 Units for Meter 55001234567. " +
+      "Meter Name: JOHN DOE. Amount: E50.00. " +
+      "Token: 1234 5678 9012 3456 7890. " +
+      "Receipt No: EDSA-AB12CD34. WhatsApp: 76123456. Thank you for choosing EDSA.";
+    $("#parseInfo").textContent = "Sample loaded — tap Auto-Fill Form.";
+    $("#parseInfo").classList.remove("warn");
+  });
+
+  /* =========================================================
+     SERVICES DROPDOWN — AfriSub / IntSub / Booking
+     ========================================================= */
+
+  /* ---------- USSD short-code helpers (for services) ---------- */
+  const SERVICE_USSD_GROUP1 = ["76","78","79","75","73","74","71"]; /* → #144# */
+  const SERVICE_USSD_GROUP2 = ["80","90","70","77","88","99","33","30"]; /* → *161# */
+
+  function serviceUssd(rawPhone) {
+    let d = digitsOnly(rawPhone);
+    if (!d) return null;
+    if (d.startsWith("268")) d = d.slice(3);
+    if (d.startsWith("0"))   d = d.slice(1);
+    const p2 = d.slice(0, 2);
+    if (SERVICE_USSD_GROUP1.includes(p2)) return "#144#";
+    if (SERVICE_USSD_GROUP2.includes(p2)) return "*161#";
+    return null;
+  }
+
+  function dialShortCode(code) {
+    const encoded = String(code).replace(/#/g, "%23").replace(/\*/g, "%2A");
+    window.location.href = "tel:" + encoded;
+  }
+
+  /* ---------- Dropdown open / close ---------- */
+  const servicesMenu = $("#servicesMenu");
+  const btnServices  = $("#btnServices");
+
+  function closeServicesMenu() { servicesMenu.classList.add("hidden"); }
+
+  btnServices.addEventListener("click", function (e) {
+    e.stopPropagation();
+    servicesMenu.classList.toggle("hidden");
+  });
+
+  document.addEventListener("click", function (e) {
+    if (servicesMenu.classList.contains("hidden")) return;
+    if (e.target === btnServices) return;
+    if (servicesMenu.contains(e.target)) return;
+    closeServicesMenu();
+  });
+
+  /* ---------- AfriSub / IntSub ---------- */
+  const menuAfriSub = $("#menuAfriSub");
+  const subAfriSub  = $("#subAfriSub");
+
+  /* AfriSub click: toggle its submenu (IntSub) open/closed */
+  menuAfriSub.addEventListener("click", function (e) {
+    e.stopPropagation();
+    menuAfriSub.classList.toggle("open");
+    subAfriSub.classList.toggle("open");
+  });
+
+  /* ---------- IntSub modal ---------- */
+  const INTSUB_PROVIDERS = ["NUS-Net", "Africell", "Orange", "QCell", "One"];
+  const intsubModal   = $("#intsubModal");
+  const providerGrid  = $("#providerGrid");
+  const intsubPhone   = $("#intsubPhone");
+  const intsubInfo    = $("#intsubInfo");
+  const btnIntSubDial = $("#btnIntSubDial");
+  let   selectedProvider = null;
+
+  INTSUB_PROVIDERS.forEach(function (name) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "provider-btn";
+    b.textContent = name;
+    b.dataset.provider = name;
+    b.addEventListener("click", function () {
+      selectedProvider = name;
+      providerGrid.querySelectorAll(".provider-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      updateIntSubDial();
+    });
+    providerGrid.appendChild(b);
+  });
+
+  function updateIntSubDial() {
+    const phone = (intsubPhone.value || "").trim();
+    const code  = serviceUssd(phone);
+
+    if (!selectedProvider) {
+      intsubInfo.className = "parse-info";
+      intsubInfo.textContent = "";
+      btnIntSubDial.classList.add("hidden");
+      return;
+    }
+
+    if (!code) {
+      intsubInfo.className = "parse-info warn";
+      intsubInfo.textContent = phone
+        ? "⚠️ Prefix not recognized. Use 076/078/079/075/073/074/071 → #144# or 080/090/070/077/088/099/033/030 → *161#."
+        : "⚠️ Enter the phone number that will dial.";
+      btnIntSubDial.classList.add("hidden");
+      return;
+    }
+
+    intsubInfo.className = "parse-info";
+    intsubInfo.textContent = "✅ " + selectedProvider + " — dial " + code;
+    btnIntSubDial.classList.remove("hidden");
+    btnIntSubDial.dataset.code = code;
+  }
+
+  intsubPhone.addEventListener("input", updateIntSubDial);
+
+  btnIntSubDial.addEventListener("click", function () {
+    const code = this.dataset.code;
+    if (!code) return;
+    closeIntSubModal();
+    toast("Opening dial pad…");
+    setTimeout(() => dialShortCode(code), 150);
+  });
+
+  function openIntSub() {
+    closeServicesMenu();
+
+    selectedProvider = null;
+    providerGrid.querySelectorAll(".provider-btn").forEach(x => x.classList.remove("active"));
+    intsubInfo.className = "parse-info";
+    intsubInfo.textContent = "";
+    btnIntSubDial.classList.add("hidden");
+
+    const v = getValues();
+    intsubPhone.value = getSavedDeviceLine() || v.phoneNumber || v.waNumber || "";
+
+    intsubModal.classList.remove("hidden");
+    updateIntSubDial();
+  }
+
+  function closeIntSubModal() { intsubModal.classList.add("hidden"); }
+
+  $("#menuIntSub").addEventListener("click", function (e) {
+    e.stopPropagation();
+    openIntSub();
+  });
+  $("#btnCloseIntSub").addEventListener("click", closeIntSubModal);
+  intsubModal.addEventListener("click", e => { if (e.target === intsubModal) closeIntSubModal(); });
+
+  /* ---------- Booking modal ---------- */
+  const BOOKING_ENTITIES = {
+    transport: [
+      { name: "Eswatini Coaches",   phone: "76001234", contact: "Mr. S. Mamba",    address: "Mbabane Bus Rank",   reg: "TR-001" },
+      { name: "Sibebe Shuttle",     phone: "78112233", contact: "Ms. T. Nkambule", address: "Manzini Terminal",    reg: "TR-002" },
+      { name: "Kombi Express",      phone: "79123456", contact: "Mr. P. Dlamini",  address: "Matsapha",            reg: "TR-003" },
+      { name: "Lubombo Transport",  phone: "73009988", contact: "Mr. B. Simelane", address: "Siteki",              reg: "TR-004" }
+    ],
+    hotel: [
+      { name: "Happy Valley Hotel", phone: "76011111", contact: "Ms. L. Mkhonta",  address: "Ezulwini",            reg: "HT-001" },
+      { name: "Royal Swazi Spa",    phone: "78122222", contact: "Mr. N. Dlamini",  address: "Ezulwini",            reg: "HT-002" },
+      { name: "Mantenga Lodge",     phone: "79233333", contact: "Ms. Z. Simelane", address: "Mantenga",            reg: "HT-003" },
+      { name: "Lugogo Sun",         phone: "73444444", contact: "Mr. K. Nkambule", address: "Ezulwini",            reg: "HT-004" }
+    ],
+    conference: [
+      { name: "Pigg's Peak Conference Centre", phone: "75055555", contact: "Ms. N. Mamba",    address: "Pigg's Peak",  reg: "CF-001" },
+      { name: "Mbabane Convention Centre",     phone: "78066666", contact: "Mr. T. Dlamini",  address: "Mbabane",      reg: "CF-002" },
+      { name: "Manzini Summit Hall",           phone: "79077777", contact: "Ms. S. Nkambule", address: "Manzini",      reg: "CF-003" }
+    ],
+    social: [
+      { name: "Mdzimba Gardens",          phone: "76088888", contact: "Mr. L. Simelane", address: "Mdzimba",           reg: "SG-001" },
+      { name: "Ezulwini Social Centre",   phone: "78199999", contact: "Ms. B. Dlamini",  address: "Ezulwini",          reg: "SG-002" },
+      { name: "Nhlangano Community Hall", phone: "73011112", contact: "Mr. M. Nkambule", address: "Nhlangano",         reg: "SG-003" }
+    ]
+  };
+
+  const bookingModal     = $("#bookingModal");
+  const bookingTypeEl    = $("#bookingType");
+  const bookingEntityEl  = $("#bookingEntity");
+  const bookingInfo      = $("#bookingInfo");
+  let   currentBookingType = "";
+
+  bookingTypeEl.addEventListener("change", function () {
+    currentBookingType = this.value;
+    populateEntitySelect(this.value);
+  });
+
+  function populateEntitySelect(type) {
+    bookingEntityEl.innerHTML = "";
+    clearBookingEntityFields();
+
+    if (!type) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "— Select service type first —";
+      bookingEntityEl.appendChild(opt);
+      bookingEntityEl.disabled = true;
+      return;
+    }
+
+    const list = BOOKING_ENTITIES[type] || [];
+    if (!list.length) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "— No entities registered —";
+      bookingEntityEl.appendChild(opt);
+      bookingEntityEl.disabled = true;
+      return;
+    }
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "— Select entity —";
+    bookingEntityEl.appendChild(placeholder);
+
+    list.forEach(function (e, i) {
+      const opt = document.createElement("option");
+      opt.value = String(i);
+      opt.textContent = e.name + " · " + e.phone;
+      bookingEntityEl.appendChild(opt);
+    });
+    bookingEntityEl.disabled = false;
+  }
+
+  bookingEntityEl.addEventListener("change", function () {
+    const idx = this.value;
+    if (idx === "") { clearBookingEntityFields(); return; }
+    const e = (BOOKING_ENTITIES[currentBookingType] || [])[Number(idx)];
+    if (!e) return;
+    fillBookingEntity(e);
+  });
+
+  function clearBookingEntityFields() {
+    ["bkBusinessName","bkBusinessPhone","bkContact","bkAddress","bkReg"].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+  }
+
+  function fillBookingEntity(e) {
+    const set = function (id, val) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.value = val;
+      el.classList.add("flash");
+      setTimeout(() => el.classList.remove("flash"), 950);
+    };
+    set("bkBusinessName",  e.name);
+    set("bkBusinessPhone", e.phone);
+    set("bkContact",       e.contact);
+    set("bkAddress",       e.address);
+    set("bkReg",           e.reg);
+    toast(e.name + " details filled");
+  }
+
+  $("#btnBookingUssd").addEventListener("click", function () {
+    const phone = ($("#bkCustomerPhone").value || "").trim();
+    const code  = serviceUssd(phone);
+
+    if (!phone) {
+      bookingInfo.className = "parse-info warn";
+      bookingInfo.textContent = "⚠️ Enter the customer phone number that will dial.";
+      $("#bkCustomerPhone").focus();
+      return;
+    }
+    if (!code) {
+      bookingInfo.className = "parse-info warn";
+      bookingInfo.textContent = "⚠️ Prefix not recognized. Use 076/078/079/075/073/074/071 → #144# or 080/090/070/077/088/099/033/030 → *161#.";
+      return;
+    }
+
+    bookingInfo.className = "parse-info";
+    bookingInfo.textContent = "✅ Dialing " + code + "…";
+    closeBookingModal();
+    toast("Opening dial pad…");
+    setTimeout(() => dialShortCode(code), 150);
+  });
+
+  function openBooking() {
+    closeServicesMenu();
+
+    bookingTypeEl.value = "";
+    currentBookingType = "";
+    populateEntitySelect("");
+
+    ["bkCustomerName","bkCustomerPhone","bkNotes","bkDate","bkTime"].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+
+    const v = getValues();
+    $("#bkCustomerPhone").value = v.phoneNumber || v.waNumber || "";
+
+    bookingInfo.className = "parse-info";
+    bookingInfo.textContent = "";
+
+    bookingModal.classList.remove("hidden");
+  }
+
+  function closeBookingModal() { bookingModal.classList.add("hidden"); }
+
+  $("#menuBooking").addEventListener("click", function (e) {
+    e.stopPropagation();
+    openBooking();
+  });
+  $("#btnCloseBooking").addEventListener("click", closeBookingModal);
+  bookingModal.addEventListener("click", e => { if (e.target === bookingModal) closeBookingModal(); });
+
+  /* =========================================================
+     ESCAPE KEY — close everything
+     ========================================================= */
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    closeModal();
+    closeBuy();
+    closeReceiptModal();
+    closeIntSubModal();
+    closeBookingModal();
+    closeServicesMenu();
+  });
+
+  /* =========================================================
+     AUTHENTICATION
+     ========================================================= */
+  const USERS_KEY   = "edsa_users_v1";
+  const SESSION_KEY = "edsa_session_v1";
+
+  /* Lightweight non-cryptographic hash (obfuscation for a local-only store). */
+  function simpleHash(str) {
+    str = String(str);
+    let h1 = 0xdeadbeef ^ str.length;
+    let h2 = 0x41c6ce57 ^ str.length;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507);
+    h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507);
+    h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  }
+
+  function loadUsers() {
+    try { return JSON.parse(localStorage.getItem(USERS_KEY) || "[]"); }
+    catch (e) { return []; }
+  }
+  function saveUsers(users) {
+    try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); } catch (e) {}
+  }
+
+  /* Phone key used as the unique login identifier. */
+  function normPhoneKey(p) {
+    let d = String(p || "").replace(/\D/g, "");
+    if (d.startsWith("268")) d = d.slice(3);
+    if (d.startsWith("0"))   d = d.slice(1);
+    return d;
+  }
+
+  function setSession(user) {
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        phoneKey: user.phoneKey,
+        at: Date.now()
+      }));
+    } catch (e) {}
+  }
+  function clearSession() {
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+  function currentUser() {
+    try {
+      const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (!s || !s.phoneKey) return null;
+      return loadUsers().find(u => u.phoneKey === s.phoneKey) || null;
+    } catch (e) { return null; }
+  }
+
+  /* ---------- Screen switching ---------- */
+  const authScreen = $("#authScreen");
+  const appRoot    = $("#appRoot");
+
+  function showApp(user) {
+    authScreen.classList.add("hidden");
+    appRoot.classList.remove("hidden");
+
+    $("#userName").textContent = user.ownerName || "—";
+    $("#userBiz").textContent  = user.businessName || "—";
+  }
+
+  function showAuth() {
+    appRoot.classList.add("hidden");
+    authScreen.classList.remove("hidden");
+
+    /* Close any open modals / menus so nothing leaks across sessions */
+    closeModal();
+    closeBuy();
+    closeReceiptModal();
+    closeIntSubModal();
+    closeBookingModal();
+    closeServicesMenu();
+
+    $("#loginPassword").value   = "";
+    $("#regPassword").value     = "";
+    $("#regPin").value          = "";
+    $("#loginMsg").textContent  = "";
+    $("#regMsg").textContent    = "";
+  }
+
+  /* ---------- Tabs ---------- */
+  const tabLogin    = $("#tabLogin");
+  const tabRegister = $("#tabRegister");
+  const loginForm   = $("#loginForm");
+  const registerForm= $("#registerForm");
+
+  function switchTab(which) {
+    const isLogin = which === "login";
+    tabLogin.classList.toggle("active", isLogin);
+    tabRegister.classList.toggle("active", !isLogin);
+    loginForm.classList.toggle("hidden", !isLogin);
+    registerForm.classList.toggle("hidden", isLogin);
+    $("#loginMsg").textContent = "";
+    $("#regMsg").textContent   = "";
+  }
+
+  tabLogin.addEventListener("click", () => switchTab("login"));
+  tabRegister.addEventListener("click", () => switchTab("register"));
+
+  /* ---------- Password / PIN visibility toggles ---------- */
+  document.querySelectorAll(".pw-toggle").forEach(btn => {
+    btn.addEventListener("click", function () {
+      const target = document.getElementById(this.dataset.target);
+      if (!target) return;
+      const showing = target.type === "text";
+      target.type = showing ? "password" : "text";
+      this.textContent = showing ? "👁" : "🙈";
+      this.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+    });
+  });
+
+  /* ---------- Message helpers ---------- */
+  function setMsg(el, text, type) {
+    el.textContent = text;
+    el.className = "auth-msg" + (type ? " " + type : "");
+  }
+
+  /* ---------- REGISTER ---------- */
+  registerForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const business = $("#regBusiness").value.trim();
+    const owner    = $("#regOwner").value.trim();
+    const phone    = $("#regPhone").value.trim();
+    const password = $("#regPassword").value;          /* left empty for the user */
+    const pin      = $("#regPin").value.trim();        /* left empty for the user */
+    const msgEl    = $("#regMsg");
+
+    if (!business)             return setMsg(msgEl, "Enter your business name.", "err");
+    if (!owner)                return setMsg(msgEl, "Enter the owner's name.", "err");
+
+    const key = normPhoneKey(phone);
+    if (key.length < 8)        return setMsg(msgEl, "Enter a valid phone number.", "err");
+
+    if (password.length < 4)   return setMsg(msgEl, "Password must be at least 4 characters.", "err");
+    if (!/^\d{4,6}$/.test(pin))return setMsg(msgEl, "PIN must be 4 to 6 digits.", "err");
+
+    const users = loadUsers();
+    if (users.some(u => u.phoneKey === key)) {
+      return setMsg(msgEl, "This phone number is already registered — try logging in.", "err");
+    }
+
+    const salt = Math.random().toString(36).slice(2, 10);
+    const user = {
+      id:           "u_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      businessName: business,
+      ownerName:    owner,
+      phone:        phone,
+      phoneKey:     key,
+      salt:         salt,
+      passwordHash: simpleHash(salt + "::" + password),
+      pinHash:      simpleHash(salt + "::pin::" + pin),
+      createdAt:    Date.now()
+    };
+
+    users.push(user);
+    saveUsers(users);
+    setSession(user);
+
+    setMsg(msgEl, "Account created ✅", "ok");
+    registerForm.reset();
+    showApp(user);
+    toast("Welcome, " + owner + "!");
+  });
+
+  /* ---------- LOGIN ---------- */
+  loginForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const phone    = $("#loginPhone").value.trim();
+    const password = $("#loginPassword").value;
+    const msgEl    = $("#loginMsg");
+
+    if (!phone)          return setMsg(msgEl, "Enter your phone number.", "err");
+    if (!password)       return setMsg(msgEl, "Enter your password.", "err");
+
+    const key = normPhoneKey(phone);
+    const user = loadUsers().find(u => u.phoneKey === key);
+
+    if (!user) {
+      return setMsg(msgEl, "No account found for that number. Register first.", "err");
+    }
+
+    const hash = simpleHash(user.salt + "::" + password);
+    if (hash !== user.passwordHash) {
+      return setMsg(msgEl, "Incorrect password. Please try again.", "err");
+    }
+
+    setSession(user);
+    setMsg(msgEl, "Logged in ✅", "ok");
+    loginForm.reset();
+    showApp(user);
+    toast("Welcome back, " + user.ownerName + "!");
+  });
+
+  /* ---------- LOGOUT ---------- */
+  $("#btnLogout").addEventListener("click", function () {
+    clearSession();
+    showAuth();
+    switchTab("login");
+    toast("Logged out");
+  });
+
+  /* ---------- BOOT ---------- */
+  (function boot() {
+    const user = currentUser();
+    if (user) {
+      showApp(user);
+    } else {
+      showAuth();
+      switchTab("login");
+    }
+  })();
+
+})();
+</script>
+</body>
+</html>
